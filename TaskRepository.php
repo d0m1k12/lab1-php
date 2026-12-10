@@ -1,8 +1,10 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/Task.php';
+require_once __DIR__ . '/TaskStorageInterface.php';
+require_once __DIR__ . '/Exceptions.php';
 
-class TaskRepository
+class TaskRepository implements TaskStorageInterface
 {
     private array $tasks = [];
     private string $storageFile;
@@ -25,8 +27,29 @@ class TaskRepository
 
     public function add(string $title, ?string $deadline = null): Task
     {
+        $errors = [];
+        $cleanTitle = trim($title);
+
+        if ($cleanTitle === '') {
+            $errors[] = 'Назва завдання є обов\'язковою для заповнення.';
+        } elseif (mb_strlen($cleanTitle) < 3) {
+            $errors[] = 'Назва завдання повинна містити щонайменше 3 символи.';
+        }
+
+        if ($deadline !== null && $deadline !== '') {
+            if (strtotime($deadline) === false) {
+                $errors[] = 'Вказано некоректну дату дедлайну.';
+            }
+        } else {
+            $deadline = null;
+        }
+
+        if (!empty($errors)) {
+            throw new ValidationException($errors);
+        }
+
         $newId  = $this->generateNextId();
-        $task   = new Task($newId, $title, false, $deadline);
+        $task   = new Task($newId, $cleanTitle, false, $deadline);
         $this->tasks[] = $task;
         $this->save();
         return $task;
@@ -35,7 +58,9 @@ class TaskRepository
     public function complete(int $id): bool
     {
         $task = $this->findById($id);
-        if ($task === null) return false;
+        if ($task === null) {
+            throw new TaskNotFoundException($id);
+        }
         $task->complete();
         $this->save();
         return true;
@@ -51,7 +76,7 @@ class TaskRepository
                 return true;
             }
         }
-        return false;
+        throw new TaskNotFoundException($id);
     }
 
     public function countCompleted(): int

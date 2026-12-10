@@ -1,20 +1,10 @@
 [
     {
         "id": 1,
-        "title": "то",
-        "isCompleted": false,
-        "deadline": "2026-10-24"
-    },
-    {
-        "id": 2,
-        "title": "сьо",
-        "isCompleted": false,
-        "deadline": "2026-10-27"
-    },
-    {
-        "id": 3,
-        "title": "во",
+        "title": "связь грязь",
         "isCompleted": true,
-        "deadline": "2026-10-28"
+        "deadline": "2026-12-19",
+        "createdAt": "2026-12-10 21:19:32",
+        "updatedAt": "2026-12-10 21:23:08"
     }
 ]
